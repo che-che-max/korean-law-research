@@ -1,0 +1,139 @@
+{
+    "$schema": "https://apify.com/schemas/v1/input.ide.json",
+    "title": "Korean Law Research input",
+    "type": "object",
+    "schemaVersion": 1,
+    "properties": {
+        "lawNames": {
+            "sectionCaption": "1. What to research — fill at least one field",
+            "sectionDescription": "Each field is optional. For every item you enter the Actor returns result rows in the dataset: lawNames → law cards (1 row per law), articleCitations → article text (1 row per citation), situationQueries → matched provisions (up to maxResultsPerQuery), precedentQueries → court precedents (up to maxResultsPerQuery). Data comes from the official Ministry of Government Legislation (법제처) law.go.kr OPEN LAW MCP — no API key needed.",
+            "title": "Law names — law card (1 row per law)",
+            "type": "array",
+            "editor": "stringList",
+            "description": "Law names, partial names or official abbreviations, e.g. 근로기준법, 정보통신망법, 주차장법. For each name the Actor searches the statute registry (search_law_name), picks the exact name match (or the official abbreviation, otherwise the first search hit; see the matchedBy field: exact / alias / partial) and returns the law card: law ID, type, ministry, department contacts, current in-force version, scheduled amendments (upcomingChanges) and the latest amendment reason. Each law produces exactly 1 law row (maxResultsPerQuery does not apply).",
+            "placeholderValue": "근로기준법",
+            "example": ["근로기준법", "정보통신망법", "주차장법"],
+            "prefill": ["근로기준법"],
+            "maxItems": 200
+        },
+        "articleCitations": {
+            "title": "Article citations — full article text (1 row per citation)",
+            "type": "array",
+            "editor": "stringList",
+            "description": "Citations in the form '<law name> 제N조' or '<law name> 제N조의M', e.g. 근로기준법 제23조, 근로기준법 제76조의3, 민법 제750조. Each citation returns exactly 1 article row with the article text (intro + paragraphs 항), article title, effective date and a law.go.kr source link. Unparseable citations are skipped and listed in SUMMARY stats.errors (no row, no charge).",
+            "placeholderValue": "근로기준법 제23조",
+            "example": ["근로기준법 제23조", "근로기준법 제76조의3", "민법 제750조"],
+            "prefill": ["근로기준법 제23조"],
+            "maxItems": 500
+        },
+        "situationQueries": {
+            "title": "Situation queries — relevant provisions (semantic search)",
+            "type": "array",
+            "editor": "stringList",
+            "description": "Describe a real-life situation in plain Korean (do not summarise it), e.g. 회사가 갑자기 그만두라고 해요. The Actor runs the official semantic search (search_situation) and returns up to maxResultsPerQuery provisions ranked by relevance with a short excerpt (excerpt), law name, article number, effective date and a law.go.kr link.",
+            "placeholderValue": "회사가 갑자기 그만두라고 해요",
+            "example": ["회사가 갑자기 그만두라고 해요", "임금명세서를 안 주면 과태료가 얼마인지 알려줘"],
+            "prefill": ["회사가 갑자기 그만두라고 해요"],
+            "maxItems": 100
+        },
+        "precedentQueries": {
+            "title": "Precedent search queries — Korean court precedents",
+            "type": "array",
+            "editor": "stringList",
+            "description": "Search terms for Korean court precedents (search_precedent). By default it searches case names (e.g. 부당해고); set precedentSearchIn to 'fullText' to search the full text of judgments. Each query returns up to maxResultsPerQuery precedent rows (precId, caseNo, caseName, decisionDate, court, caseType, decisionType) with a law.go.kr link. Set includePrecedentDetail to also fetch the holding summary and judgment text.",
+            "placeholderValue": "부당해고",
+            "example": ["부당해고", "손해배상(기)"],
+            "prefill": ["부당해고"],
+            "maxItems": 100
+        },
+        "maxResultsPerQuery": {
+            "sectionCaption": "2. Result options",
+            "title": "Max results per query (situationQueries and precedentQueries only)",
+            "type": "integer",
+            "default": 5,
+            "minimum": 1,
+            "maximum": 50,
+            "description": "How many top-ranked rows to keep for each situation query and each precedent query. Does not apply to lawNames or articleCitations, which always produce exactly 1 row per item. This is the main lever for controlling your pay-per-event cost."
+        },
+        "includeUpcomingChanges": {
+            "title": "Include upcoming amendment details (upcoming-change rows) — lawNames only",
+            "type": "boolean",
+            "default": false,
+            "description": "When true, for each law in lawNames the Actor also fetches the earliest scheduled (not yet in force) amendment and returns one 'upcoming-change' row per changed article: changeType (신설/개정/삭제), article, before/after text changes, counts (new/amended/deleted) and the change formula method. When a law has no scheduled amendment, no upcoming-change row is emitted for it. Applies only to lawNames; other query types are not affected."
+        },
+        "includePrecedentDetail": {
+            "title": "Include precedent detail (holdings and judgment text)",
+            "type": "boolean",
+            "default": false,
+            "description": "When true, for each precedent row whose full text is available, the Actor calls get_precedent and adds summary (판시사항), holdings (판결요지), referencedLaws, referencedPrecedents and text (판례내용, truncated to 5,000 characters with textTruncated=true). This adds one API call and a much larger row per precedent, so it increases run time and dataset size. Applies only to precedentQueries."
+        },
+        "precedentSearchIn": {
+            "title": "Precedent search scope",
+            "type": "string",
+            "editor": "select",
+            "enum": ["caseName", "fullText"],
+            "enumTitles": [
+                "Case name (default, narrower)",
+                "Full text of judgments (broader, slower)"
+            ],
+            "default": "caseName",
+            "description": "Where search_precedent looks for the precedentQueries terms. 'fullText' searches the body of judgments — broader but returns many more hits, so the top maxResultsPerQuery rows may be less precise. Applies only to precedentQueries."
+        },
+        "precedentCourt": {
+            "title": "Precedent court filter (optional)",
+            "type": "string",
+            "editor": "textfield",
+            "description": "Keep only precedents from this court, using the official court name, e.g. 대법원 or 서울고등법원. Leave empty for all courts. Applies only to precedentQueries.",
+            "placeholderValue": "대법원",
+            "example": "대법원"
+        },
+        "precedentDateFrom": {
+            "title": "Precedent decision date from (optional)",
+            "type": "string",
+            "editor": "datepicker",
+            "dateType": "absolute",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "Keep only precedents decided on or after this date (YYYY-MM-DD). Leave empty for no lower bound. Applies only to precedentQueries.",
+            "example": "2020-01-01"
+        },
+        "precedentDateTo": {
+            "title": "Precedent decision date to (optional)",
+            "type": "string",
+            "editor": "datepicker",
+            "dateType": "absolute",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "Keep only precedents decided on or before this date (YYYY-MM-DD). Must be on or after precedentDateFrom. Leave empty for no upper bound. Applies only to precedentQueries.",
+            "example": "2026-12-31"
+        },
+        "mode": {
+            "sectionCaption": "3. Run mode",
+            "title": "Run mode",
+            "type": "string",
+            "editor": "select",
+            "enum": ["live", "mock"],
+            "enumTitles": [
+                "Live — call the official law.go.kr OPEN LAW MCP (no API key)",
+                "Mock / dry-run — bundled synthetic sample rows, no network call"
+            ],
+            "default": "live",
+            "description": "Live mode calls https://www.law.go.kr/lawmcp (JSON-RPC, no login or API key). Mock mode never touches the network: it returns deterministic synthetic rows for the queries you entered (or built-in sample queries when every field is empty), marked mock=true and dataSource=\"mock\". Mock runs are never charged the per-row result-row event (the Apify platform's own apify-actor-start event still applies) and validate the same input rules as live mode."
+        },
+        "requestDelayMs": {
+            "sectionCaption": "4. Advanced — politeness, retries and cost caps",
+            "title": "Delay between MCP requests (ms)",
+            "type": "integer",
+            "default": 500,
+            "minimum": 0,
+            "maximum": 5000,
+            "description": "Pause between consecutive requests to law.go.kr. The Ministry asks users not to make excessive calls in a short period, so keep this at 300 ms or more. Raise it (e.g. 1000) if you see HTTP 429 responses."
+        },
+        "maxRetries": {
+            "title": "Max retries on HTTP 429 / 5xx / network errors",
+            "type": "integer",
+            "default": 3,
+            "minimum": 0,
+            "maximum": 6,
+            "description": "Number of retries with exponential backoff and jitter. HTTP 429 honours the Retry-After header when present. Other 4xx errors and JSON-RPC tool errors (e.g. law not found) are not retried; they are recorded in SUMMARY stats.errors and reported as rows are skipped."
+        }
+    }
+}

@@ -1,0 +1,360 @@
+{
+    "actorSpecification": 1,
+    "title": "Korean Law Research results",
+    "description": "One flat row per research result. Rows are tagged by rowType: law (law card from search_law_name + get_law_info), article (full article text from get_article), situation-result (provision matched by search_situation), precedent (search_precedent hit, optionally enriched with get_precedent) or upcoming-change (article changed by the earliest scheduled amendment from get_upcoming_changes). All data comes from the official Ministry of Government Legislation (법제처) law.go.kr OPEN LAW MCP; dates are ISO (YYYY-MM-DD) and every row carries its law.go.kr sourceUrl.",
+    "fields": {
+        "type": "object",
+        "properties": {
+            "rowType": {"type": "string", "title": "Row type", "description": "law | article | situation-result | precedent | upcoming-change", "example": "article"},
+            "query": {"type": "string", "title": "Query", "description": "The input query (law name, citation, situation text or precedent search term) this row answers.", "example": "근로기준법 제23조"},
+            "matchedBy": {"type": ["string", "null"], "title": "Matched by", "description": "For law rows: exact (법령명 exact match), alias (official abbreviation 약칭) or partial (first search hit). null for other row types.", "example": "exact"},
+            "lawName": {"type": ["string", "null"], "title": "Law name", "description": "Official law name (법령명).", "example": "근로기준법"},
+            "lawId": {"type": ["string", "null"], "title": "Law ID", "description": "법령ID assigned by the National Law Information Center.", "example": "001872"},
+            "lawType": {"type": ["string", "null"], "title": "Law type", "description": "법종구분, e.g. 법률, 대통령령, 고용노동부령.", "example": "법률"},
+            "ministry": {"type": ["string", "null"], "title": "Ministry", "description": "소관부처 (responsible ministry).", "example": "고용노동부"},
+            "ministryPhone": {"type": ["string", "null"], "title": "Ministry phone", "description": "전화번호 of the responsible ministry.", "example": "044-202-7973"},
+            "departments": {
+                "type": ["array", "null"],
+                "title": "Departments",
+                "description": "담당부서 list of the law (law rows only).",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "name": {"type": ["string", "null"]},
+                        "phone": {"type": ["string", "null"]}
+                    }
+                },
+                "example": [{"name": "임금근로시간정책과 - 근로시간, 휴게", "phone": "044-202-7545"}]
+            },
+            "effectiveDate": {"type": ["string", "null"], "title": "Effective date", "description": "ISO date (YYYY-MM-DD). law: current in-force version's 시행일자; article/situation-result: the provision's 시행일자; upcoming-change: the scheduled 시행일자; null for precedent rows (see decisionDate).", "example": "2026-12-10"},
+            "promulgationDate": {"type": ["string", "null"], "title": "Promulgation date", "description": "ISO date (YYYY-MM-DD) of 공포일자 (law and upcoming-change rows).", "example": "2026-06-09"},
+            "promulgationNumber": {"type": ["string", "null"], "title": "Promulgation number", "description": "공포번호.", "example": "21784"},
+            "amendmentType": {"type": ["string", "null"], "title": "Amendment type", "description": "제개정구분, e.g. 일부개정, 타법개정, 제정.", "example": "일부개정"},
+            "mst": {"type": ["string", "null"], "title": "MST", "description": "법령일련번호 (MST) of the version the row refers to. Use it with get_article / get_law_info for the same version.", "example": "286771"},
+            "upcomingChanges": {
+                "type": ["array", "null"],
+                "title": "Upcoming changes",
+                "description": "Scheduled (promulgated but not yet in force) versions of the law from get_law_info. Empty array when none. law rows only.",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "effectiveDate": {"type": ["string", "null"]},
+                        "promulgationDate": {"type": ["string", "null"]},
+                        "promulgationNumber": {"type": ["string", "null"]},
+                        "amendmentType": {"type": ["string", "null"]},
+                        "mst": {"type": ["string", "null"]},
+                        "splitEffectiveDates": {"type": "array", "items": {"type": "string"}}
+                    }
+                },
+                "example": [{"effectiveDate": "2027-01-01", "promulgationDate": "2026-04-07", "promulgationNumber": "21533", "amendmentType": "일부개정", "mst": "285279", "splitEffectiveDates": ["2026-10-08", "2026-12-08", "2027-01-01"]}]
+            },
+            "latestAmendmentReason": {"type": ["string", "null"], "title": "Latest amendment reason", "description": "제개정이유 내용 of the version described by get_law_info (may describe a not-yet-in-force version; see effectiveDate / promulgationDate). law rows only.", "example": "◇ 개정이유 및 주요내용 ..."},
+            "article": {"type": ["string", "null"], "title": "Article", "description": "Article label, e.g. 제23조 or 제76조의3.", "example": "제23조"},
+            "articleNo": {"type": ["string", "null"], "title": "Article number", "description": "Main article number as a string (23, 76).", "example": "23"},
+            "articleBranch": {"type": ["string", "null"], "title": "Article branch", "description": "가지번호 (the M in 제N조의M) or null when the article has no branch.", "example": null},
+            "articleTitle": {"type": ["string", "null"], "title": "Article title", "description": "조문제목 / 제목.", "example": "해고 등의 제한"},
+            "text": {"type": ["string", "null"], "title": "Text", "description": "article: full article text = 본문 + all 항 contents joined by newlines. precedent (includePrecedentDetail=true): 판례내용 truncated to 5,000 characters (see textTruncated). upcoming-change: the before→after change text (or the new article text for 신설).", "example": "제23조(해고 등의 제한)\n① 사용자는 근로자에게 정당한 이유 없이 해고, ..."},
+            "paragraphs": {
+                "type": ["array", "null"],
+                "title": "Paragraphs (항)",
+                "description": "article rows only: 항번호 and 내용 of each paragraph.",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "no": {"type": ["string", "null"]},
+                        "text": {"type": "string"}
+                    }
+                },
+                "example": [{"no": "①", "text": "① 사용자는 근로자에게 정당한 이유 없이 해고, ..."}]
+            },
+            "excerpt": {"type": ["string", "null"], "title": "Excerpt", "description": "situation-result rows: 발췌 (an excerpt of the matched provision from search_situation).", "example": "제58조(이직 사유에 따른 수급자격의 제한)..."},
+            "rank": {"type": ["integer", "null"], "title": "Rank", "description": "1-based position of the row among the results for its query (situation-result, precedent).", "example": 1},
+            "precId": {"type": ["string", "null"], "title": "Precedent ID", "description": "판례일련번호 (prec_id).", "example": "630277"},
+            "caseNo": {"type": ["string", "null"], "title": "Case number", "description": "사건번호.", "example": "2025두32673"},
+            "caseName": {"type": ["string", "null"], "title": "Case name", "description": "사건명.", "example": "부당해고구제재심판정취소"},
+            "decisionDate": {"type": ["string", "null"], "title": "Decision date", "description": "선고일자 as ISO date (YYYY-MM-DD).", "example": "2026-08-12"},
+            "court": {"type": ["string", "null"], "title": "Court", "description": "법원명.", "example": "대법원"},
+            "caseType": {"type": ["string", "null"], "title": "Case type", "description": "사건종류.", "example": "일반행정"},
+            "decisionType": {"type": ["string", "null"], "title": "Decision type", "description": "판결유형 (판결 / 결정 / null).", "example": "판결"},
+            "precedentSource": {"type": ["string", "null"], "title": "Precedent source", "description": "데이터출처 reported by law.go.kr (e.g. 대법원, 국세법령정보시스템).", "example": "대법원"},
+            "bodyAvailable": {"type": ["boolean", "null"], "title": "Full text available", "description": "precedent rows: false when law.go.kr reports 본문조회 불가 (full text lives in another system); true otherwise. null for other row types.", "example": true},
+            "holdings": {"type": ["string", "null"], "title": "Holdings", "description": "판결요지 (includePrecedentDetail=true only; may be null in the source).", "example": null},
+            "summary": {"type": ["string", "null"], "title": "Summary", "description": "판시사항 (includePrecedentDetail=true only).", "example": "[1] 근로계약 당사자 사이에 ..."},
+            "referencedLaws": {"type": ["string", "null"], "title": "Referenced laws", "description": "참조조문 (includePrecedentDetail=true only).", "example": "[1] 근로기준법 제23조"},
+            "referencedPrecedents": {"type": ["string", "null"], "title": "Referenced precedents", "description": "참조판례 (includePrecedentDetail=true only).", "example": "[1] 대법원 2023. 6. 29. 선고 2018두62492 판결"},
+            "textTruncated": {"type": ["boolean", "null"], "title": "Text truncated", "description": "true when text was cut at 5,000 characters (includePrecedentDetail=true only).", "example": false},
+            "changeType": {"type": ["string", "null"], "title": "Change type", "description": "upcoming-change rows: 신설, 개정 or 삭제.", "example": "개정"},
+            "changeCounts": {
+                "type": ["object", "null"],
+                "title": "Change counts",
+                "description": "upcoming-change rows: number of changed articles in the scheduled version (from 대비.요약).",
+                "properties": {
+                    "new": {"type": "integer"},
+                    "amended": {"type": "integer"},
+                    "deleted": {"type": "integer"}
+                },
+                "example": {"new": 1, "amended": 2, "deleted": 0}
+            },
+            "comparisonMethod": {"type": ["string", "null"], "title": "Comparison method", "description": "upcoming-change rows: how law.go.kr compared the versions (대비.방식).", "example": "조 단위 대조(분리시행)"},
+            "changes": {
+                "type": ["array", "null"],
+                "title": "Changes",
+                "description": "upcoming-change rows: each changed part of the article (구분, 위치, 구 → 신). Empty for a 신설 article whose full new text is in text.",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "type": {"type": ["string", "null"]},
+                        "location": {"type": ["string", "null"]},
+                        "old": {"type": ["string", "null"]},
+                        "new": {"type": ["string", "null"]}
+                    }
+                },
+                "example": [{"type": "개정", "location": "제1항제4호", "old": "4. 근로복지공단에 ...", "new": "4. 근로복지공단에 ..."}]
+            },
+            "sourceUrl": {"type": ["string", "null"], "title": "Source URL", "description": "law.go.kr page for this law / article / precedent (National Law Information Center). null in mock rows.", "example": "https://www.law.go.kr/법령/근로기준법/제23조"},
+            "dataSource": {"type": "string", "title": "Data source", "description": "law.go.kr-mcp (live) or mock (synthetic sample).", "example": "law.go.kr-mcp"},
+            "mock": {"type": "boolean", "title": "Mock", "description": "true when the row contains synthetic mock data.", "example": false},
+            "fetchedAt": {"type": "string", "title": "Fetched at", "description": "UTC timestamp when the run collected the data (ISO 8601).", "example": "2026-12-25T01:40:00.000Z"}
+        }
+    },
+    "views": {
+        "overview": {
+            "title": "Overview",
+            "transformation": {
+                "fields": [
+                    "rowType",
+                    "query",
+                    "lawName",
+                    "article",
+                    "articleTitle",
+                    "effectiveDate",
+                    "caseNo",
+                    "caseName",
+                    "court",
+                    "decisionDate",
+                    "changeType",
+                    "sourceUrl",
+                    "dataSource"
+                ]
+            },
+            "display": {
+                "component": "table",
+                "properties": {
+                    "rowType": {"label": "Row type", "format": "text"},
+                    "query": {"label": "Query", "format": "text"},
+                    "lawName": {"label": "Law", "format": "text"},
+                    "article": {"label": "Article", "format": "text"},
+                    "articleTitle": {"label": "Title", "format": "text"},
+                    "effectiveDate": {"label": "Effective", "format": "text"},
+                    "caseNo": {"label": "Case no", "format": "text"},
+                    "caseName": {"label": "Case name", "format": "text"},
+                    "court": {"label": "Court", "format": "text"},
+                    "decisionDate": {"label": "Decided", "format": "text"},
+                    "changeType": {"label": "Change", "format": "text"},
+                    "sourceUrl": {"label": "Source URL", "format": "link"},
+                    "dataSource": {"label": "Source", "format": "text"}
+                }
+            }
+        },
+        "laws": {
+            "title": "Laws",
+            "transformation": {
+                "fields": [
+                    "query",
+                    "matchedBy",
+                    "lawName",
+                    "lawId",
+                    "lawType",
+                    "ministry",
+                    "ministryPhone",
+                    "effectiveDate",
+                    "promulgationDate",
+                    "promulgationNumber",
+                    "amendmentType",
+                    "mst",
+                    "latestAmendmentReason",
+                    "sourceUrl"
+                ]
+            },
+            "display": {
+                "component": "table",
+                "properties": {
+                    "query": {"label": "Query", "format": "text"},
+                    "matchedBy": {"label": "Matched by", "format": "text"},
+                    "lawName": {"label": "Law", "format": "text"},
+                    "lawId": {"label": "Law ID", "format": "text"},
+                    "lawType": {"label": "Type", "format": "text"},
+                    "ministry": {"label": "Ministry", "format": "text"},
+                    "ministryPhone": {"label": "Phone", "format": "text"},
+                    "effectiveDate": {"label": "Effective", "format": "text"},
+                    "promulgationDate": {"label": "Promulgated", "format": "text"},
+                    "promulgationNumber": {"label": "Promulgation no", "format": "text"},
+                    "amendmentType": {"label": "Amendment", "format": "text"},
+                    "mst": {"label": "MST", "format": "text"},
+                    "latestAmendmentReason": {"label": "Amendment reason", "format": "text"},
+                    "sourceUrl": {"label": "Source URL", "format": "link"}
+                }
+            }
+        },
+        "articles": {
+            "title": "Articles",
+            "transformation": {
+                "fields": [
+                    "query",
+                    "lawName",
+                    "article",
+                    "articleNo",
+                    "articleBranch",
+                    "articleTitle",
+                    "effectiveDate",
+                    "mst",
+                    "text",
+                    "sourceUrl"
+                ]
+            },
+            "display": {
+                "component": "table",
+                "properties": {
+                    "query": {"label": "Query", "format": "text"},
+                    "lawName": {"label": "Law", "format": "text"},
+                    "article": {"label": "Article", "format": "text"},
+                    "articleNo": {"label": "No", "format": "text"},
+                    "articleBranch": {"label": "Branch", "format": "text"},
+                    "articleTitle": {"label": "Title", "format": "text"},
+                    "effectiveDate": {"label": "Effective", "format": "text"},
+                    "mst": {"label": "MST", "format": "text"},
+                    "text": {"label": "Text", "format": "text"},
+                    "sourceUrl": {"label": "Source URL", "format": "link"}
+                }
+            }
+        },
+        "precedents": {
+            "title": "Precedents",
+            "transformation": {
+                "fields": [
+                    "query",
+                    "rank",
+                    "precId",
+                    "caseNo",
+                    "caseName",
+                    "court",
+                    "decisionDate",
+                    "caseType",
+                    "decisionType",
+                    "bodyAvailable",
+                    "holdings",
+                    "summary",
+                    "sourceUrl"
+                ]
+            },
+            "display": {
+                "component": "table",
+                "properties": {
+                    "query": {"label": "Query", "format": "text"},
+                    "rank": {"label": "Rank", "format": "number"},
+                    "precId": {"label": "Precedent ID", "format": "text"},
+                    "caseNo": {"label": "Case no", "format": "text"},
+                    "caseName": {"label": "Case name", "format": "text"},
+                    "court": {"label": "Court", "format": "text"},
+                    "decisionDate": {"label": "Decided", "format": "text"},
+                    "caseType": {"label": "Case type", "format": "text"},
+                    "decisionType": {"label": "Decision type", "format": "text"},
+                    "bodyAvailable": {"label": "Full text", "format": "boolean"},
+                    "holdings": {"label": "Holdings", "format": "text"},
+                    "summary": {"label": "Summary", "format": "text"},
+                    "sourceUrl": {"label": "Source URL", "format": "link"}
+                }
+            }
+        },
+        "changes": {
+            "title": "Upcoming changes",
+            "transformation": {
+                "fields": [
+                    "query",
+                    "lawName",
+                    "effectiveDate",
+                    "promulgationDate",
+                    "promulgationNumber",
+                    "amendmentType",
+                    "changeType",
+                    "article",
+                    "articleTitle",
+                    "text",
+                    "comparisonMethod",
+                    "sourceUrl"
+                ]
+            },
+            "display": {
+                "component": "table",
+                "properties": {
+                    "query": {"label": "Query", "format": "text"},
+                    "lawName": {"label": "Law", "format": "text"},
+                    "effectiveDate": {"label": "Effective", "format": "text"},
+                    "promulgationDate": {"label": "Promulgated", "format": "text"},
+                    "promulgationNumber": {"label": "Promulgation no", "format": "text"},
+                    "amendmentType": {"label": "Amendment", "format": "text"},
+                    "changeType": {"label": "Change", "format": "text"},
+                    "article": {"label": "Article", "format": "text"},
+                    "articleTitle": {"label": "Title", "format": "text"},
+                    "text": {"label": "Change text", "format": "text"},
+                    "comparisonMethod": {"label": "Method", "format": "text"},
+                    "sourceUrl": {"label": "Source URL", "format": "link"}
+                }
+            }
+        },
+        "all": {
+            "title": "All fields (CSV-ready)",
+            "transformation": {
+                "fields": [
+                    "rowType",
+                    "query",
+                    "matchedBy",
+                    "lawName",
+                    "lawId",
+                    "lawType",
+                    "ministry",
+                    "ministryPhone",
+                    "departments",
+                    "effectiveDate",
+                    "promulgationDate",
+                    "promulgationNumber",
+                    "amendmentType",
+                    "mst",
+                    "upcomingChanges",
+                    "latestAmendmentReason",
+                    "article",
+                    "articleNo",
+                    "articleBranch",
+                    "articleTitle",
+                    "text",
+                    "paragraphs",
+                    "excerpt",
+                    "rank",
+                    "precId",
+                    "caseNo",
+                    "caseName",
+                    "decisionDate",
+                    "court",
+                    "caseType",
+                    "decisionType",
+                    "precedentSource",
+                    "bodyAvailable",
+                    "holdings",
+                    "summary",
+                    "referencedLaws",
+                    "referencedPrecedents",
+                    "textTruncated",
+                    "changeType",
+                    "changeCounts",
+                    "comparisonMethod",
+                    "changes",
+                    "sourceUrl",
+                    "dataSource",
+                    "mock",
+                    "fetchedAt"
+                ]
+            },
+            "display": {"component": "table"}
+        }
+    }
+}

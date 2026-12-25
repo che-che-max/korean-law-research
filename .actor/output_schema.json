@@ -1,0 +1,20 @@
+{
+    "$schema": "https://apify.com/schemas/v1/output.ide.json",
+    "actorOutputSchemaVersion": 1,
+    "title": "Output schema of the Korean Law Research Actor",
+    "description": "Result rows in the default dataset (law cards, article text, situation matches, precedents and upcoming amendment changes) and the JSON run summary stored in the default key-value store under the SUMMARY record.",
+    "properties": {
+        "results": {
+            "type": "string",
+            "title": "Research results",
+            "description": "One flat row per result, tagged with rowType: law (law card), article (full article text by citation), situation-result (provision matched by semantic search), precedent (court precedent search hit) or upcoming-change (article changed by the earliest scheduled amendment). Available as JSON, CSV, Excel and XML through the dataset API. In Apify Console the table can be switched between the Overview, Laws, Articles, Precedents and All fields views defined in dataset_schema.json.",
+            "template": "{{links.apiDefaultDatasetUrl}}/items"
+        },
+        "summary": {
+            "type": "string",
+            "title": "Run summary",
+            "description": "JSON run summary stored as the SUMMARY record in the default key-value store: stats (queries by type, rowsByType, rowsPushed, apiCalls, httpAttempts, emptyQueries, errorCount, errors), applied options, the data-source attribution notice and billing (enabled, eventName, billedEvents, limitReached, pushedRows).",
+            "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/SUMMARY"
+        }
+    }
+}

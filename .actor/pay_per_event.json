@@ -1,0 +1,7 @@
+{
+    "result-row": {
+        "eventTitle": "Result row",
+        "eventDescription": "One research result row saved to the dataset in live mode: a law card (law), an article text (article), a provision matched by semantic search (situation-result), a precedent hit or detail (precedent) or a scheduled amendment change (upcoming-change). Not charged in mock mode, for failed queries or for empty results.",
+        "eventPriceUsd": 0.002
+    }
+}

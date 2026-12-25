@@ -1,0 +1,22 @@
+{
+    "$schema": "https://apify.com/schemas/v1/actor.ide.json",
+    "actorSpecification": 1,
+    "name": "korean-law-research",
+    "title": "Korean Law Research — Statutes, Articles & Precedents",
+    "description": "Search Korean statutes, article text, court precedents and upcoming amendments from the official Ministry of Government Legislation (법제처) law.go.kr OPEN LAW MCP. No API key. Normalized English fields with source links. Free mock mode.",
+    "version": "0.1",
+    "buildTag": "latest",
+    "meta": {
+        "templateId": "python-start"
+    },
+    "input": "./input_schema.json",
+    "output": "./output_schema.json",
+    "storages": {
+        "dataset": "./dataset_schema.json"
+    },
+    "dockerfile": "../Dockerfile",
+    "defaultMemoryMbytes": 256,
+    "minMemoryMbytes": 128,
+    "maxMemoryMbytes": 1024,
+    "usesStandbyMode": false
+}

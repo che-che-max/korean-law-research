@@ -2,8 +2,8 @@
     "$schema": "https://apify.com/schemas/v1/actor.ide.json",
     "actorSpecification": 1,
     "name": "korean-law-research",
-    "title": "Korean Law Research — Statutes, Articles & Precedents",
-    "description": "Search Korean statutes, article text, court precedents and upcoming amendments from the official Ministry of Government Legislation (법제처) law.go.kr OPEN LAW MCP. No API key. Normalized English fields with source links. Free mock mode.",
+    "title": "Korean Law Research — Statutes, Articles & Precedents (법령·판례)",
+    "description": "Search Korean statutes, article text, court precedents and upcoming amendments from the Ministry of Government Legislation (법제처) law.go.kr OPEN LAW MCP. No API key. English field names, source links on every row, free mock mode. Not legal advice. Not affiliated with 법제처.",
     "version": "0.1",
     "buildTag": "latest",
     "meta": {

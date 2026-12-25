@@ -42,7 +42,7 @@
             "title": "Situation queries — relevant provisions (semantic search)",
             "type": "array",
             "editor": "stringList",
-            "description": "Describe a real-life situation in plain Korean (do not summarise it), e.g. 회사가 갑자기 그만두라고 해요. The Actor runs the official semantic search (search_situation) and returns up to maxResultsPerQuery provisions ranked by relevance with a short excerpt (excerpt), law name, article number, effective date and a law.go.kr link.",
+            "description": "Describe a real-life situation in plain Korean (do not summarize it), e.g. 회사가 갑자기 그만두라고 해요. The Actor runs the official semantic search (search_situation) and returns up to maxResultsPerQuery provisions ranked by relevance with a short excerpt (excerpt), law name, article number, effective date and a law.go.kr link.",
             "placeholderValue": "회사가 갑자기 그만두라고 해요",
             "example": [
                 "회사가 갑자기 그만두라고 해요",
@@ -143,7 +143,7 @@
                 "Mock / dry-run — bundled synthetic sample rows, no network call"
             ],
             "default": "live",
-            "description": "Live mode calls https://www.law.go.kr/lawmcp (JSON-RPC, no login or API key). Mock mode never touches the network: it returns deterministic synthetic rows for the queries you entered (or built-in sample queries when every field is empty), marked mock=true and dataSource=\"mock\". Mock runs are never charged the per-row result-row event (the Apify platform's own apify-actor-start event still applies) and validate the same input rules as live mode."
+            "description": "Live mode calls https://www.law.go.kr/lawmcp (JSON-RPC, no login or API key). Mock mode never touches the network: it returns deterministic synthetic rows for the queries you entered (or built-in sample queries when every field is empty), marked mock=true and dataSource=\"mock\". Mock runs are never charged the per-row result-row event (the Apify platform's own apify-actor-start event still applies) and validate the same input rules as live mode. Switch from mock to live by setting mode to \"live\" — no API key or login is needed."
         },
         "requestDelayMs": {
             "sectionCaption": "4. Advanced — politeness, retries and cost caps",
@@ -160,7 +160,7 @@
             "default": 3,
             "minimum": 0,
             "maximum": 6,
-            "description": "Number of retries with exponential backoff and jitter. HTTP 429 honours the Retry-After header when present. Other 4xx errors and JSON-RPC tool errors (e.g. law not found) are not retried; they are recorded in SUMMARY stats.errors and reported as rows are skipped."
+            "description": "Number of retries with exponential backoff and jitter. HTTP 429 honors the Retry-After header when present. Other 4xx errors and JSON-RPC tool errors (e.g. law not found) are not retried; they are recorded in SUMMARY stats.errors and reported as rows are skipped."
         }
     }
 }

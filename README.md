@@ -30,6 +30,8 @@ Full field definitions are in `.actor/dataset_schema.json` and visible in Apify 
 
 ## Quick start
 
+**First time here?** Run with `"mode": "mock"` to see the row shapes (`law`, `article`, `situation-result`, `precedent`, `upcoming-change`) without any network call. Then switch `"mode"` to `"live"` — no API key or login is needed, and every row carries its law.go.kr `sourceUrl`.
+
 ### 1) Try it with no network call (mock / dry-run)
 
 ```json
@@ -107,7 +109,7 @@ Fill **at least one** of `lawNames`, `articleCitations`, `situationQueries`, `pr
 | `precedentDateFrom` / `precedentDateTo` | date (YYYY-MM-DD) | – | Keep precedents decided within this date range (inclusive). `From` must be on or before `To`. |
 | `mode` | `live` \| `mock` | `live` | `mock` never touches the network and never charges the `result-row` event. |
 | `requestDelayMs` | integer 0–5000 | `500` | Pause between consecutive law.go.kr requests. The Ministry asks users not to make excessive calls in a short period — keep this at 300 ms or more. |
-| `maxRetries` | integer 0–6 | `3` | Retries on HTTP 429 / 5xx / network errors with exponential backoff + jitter (429 honours `Retry-After`). 4xx and JSON-RPC tool errors are not retried. |
+| `maxRetries` | integer 0–6 | `3` | Retries on HTTP 429 / 5xx / network errors with exponential backoff + jitter (429 honors `Retry-After`). 4xx and JSON-RPC tool errors are not retried. |
 
 ---
 
@@ -217,7 +219,7 @@ Fill **at least one** of `lawNames`, `articleCitations`, `situationQueries`, `pr
 
 **Not legal advice.** Per the Ministry's own notice, answers are based on the text of laws but specific cases should be discussed with a professional; the law information has no binding legal effect and is for reference only. Interpretation, application to a case and legal advice are outside this Actor's scope.
 
-**Politeness.** The Ministry asks users not to make excessive calls in a short period (they may be treated as abnormal access). This Actor sends an honest User-Agent (`ApifyKoreanLawResearch/0.1 (+https://apify.com/upbeat_guidance)`), waits `requestDelayMs` (default 500 ms) between requests, retries HTTP 429 / 5xx / network errors with exponential backoff (honouring `Retry-After`) and never retries other 4xx or tool errors.
+**Politeness.** The Ministry asks users not to make excessive calls in a short period (they may be treated as abnormal access). This Actor sends an honest User-Agent (`ApifyKoreanLawResearch/0.1 (+https://apify.com/upbeat_guidance)`), waits `requestDelayMs` (default 500 ms) between requests, retries HTTP 429 / 5xx / network errors with exponential backoff (honoring `Retry-After`) and never retries other 4xx or tool errors.
 
 **Independent.** This Actor is an independent tool by `upbeat_guidance` and is not affiliated with or endorsed by 법제처.
 
@@ -284,12 +286,12 @@ python -m unittest discover -s tests -v      # 139 tests, no network
 Project layout:
 
 ```
-.actor/actor.json            Apify actor definition (private until published)
+.actor/actor.json            Apify actor definition
 .actor/input_schema.json     14 input fields with descriptions
 .actor/output_schema.json    results (dataset) + SUMMARY (key-value store)
 .actor/dataset_schema.json   46 fields + 6 views (overview/laws/articles/precedents/changes/all)
 .actor/pay_per_event.json    result-row $0.002
-src/core.py                  MCP JSON-RPC client, normalisation, citation parser, mock data, summary (stdlib only)
+src/core.py                  MCP JSON-RPC client, normalization, citation parser, mock data, summary (stdlib only)
 src/main.py                  Apify entry point (process() is callback-injected for tests)
 tests/                       139 stdlib unittest cases + mock_input.json
 ```

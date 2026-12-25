@@ -7,7 +7,7 @@
         "results": {
             "type": "string",
             "title": "Research results",
-            "description": "One flat row per result, tagged with rowType: law (law card), article (full article text by citation), situation-result (provision matched by semantic search), precedent (court precedent search hit) or upcoming-change (article changed by the earliest scheduled amendment). Available as JSON, CSV, Excel and XML through the dataset API. In Apify Console the table can be switched between the Overview, Laws, Articles, Precedents and All fields views defined in dataset_schema.json.",
+            "description": "One flat row per result, tagged with rowType: law (law card), article (full article text by citation), situation-result (provision matched by semantic search), precedent (court precedent search hit) or upcoming-change (article changed by the earliest scheduled amendment). Available as JSON, CSV, Excel and XML through the dataset API. In Apify Console the table can be switched between the Overview, Laws, Articles, Precedents, Upcoming changes and All fields views defined in dataset_schema.json.",
             "template": "{{links.apiDefaultDatasetUrl}}/items"
         },
         "summary": {

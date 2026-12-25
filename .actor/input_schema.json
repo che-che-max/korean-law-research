@@ -12,8 +12,14 @@
             "editor": "stringList",
             "description": "Law names, partial names or official abbreviations, e.g. 근로기준법, 정보통신망법, 주차장법. For each name the Actor searches the statute registry (search_law_name), picks the exact name match (or the official abbreviation, otherwise the first search hit; see the matchedBy field: exact / alias / partial) and returns the law card: law ID, type, ministry, department contacts, current in-force version, scheduled amendments (upcomingChanges) and the latest amendment reason. Each law produces exactly 1 law row (maxResultsPerQuery does not apply).",
             "placeholderValue": "근로기준법",
-            "example": ["근로기준법", "정보통신망법", "주차장법"],
-            "prefill": ["근로기준법"],
+            "example": [
+                "근로기준법",
+                "정보통신망법",
+                "주차장법"
+            ],
+            "prefill": [
+                "근로기준법"
+            ],
             "maxItems": 200
         },
         "articleCitations": {
@@ -22,8 +28,14 @@
             "editor": "stringList",
             "description": "Citations in the form '<law name> 제N조' or '<law name> 제N조의M', e.g. 근로기준법 제23조, 근로기준법 제76조의3, 민법 제750조. Each citation returns exactly 1 article row with the article text (intro + paragraphs 항), article title, effective date and a law.go.kr source link. Unparseable citations are skipped and listed in SUMMARY stats.errors (no row, no charge).",
             "placeholderValue": "근로기준법 제23조",
-            "example": ["근로기준법 제23조", "근로기준법 제76조의3", "민법 제750조"],
-            "prefill": ["근로기준법 제23조"],
+            "example": [
+                "근로기준법 제23조",
+                "근로기준법 제76조의3",
+                "민법 제750조"
+            ],
+            "prefill": [
+                "근로기준법 제23조"
+            ],
             "maxItems": 500
         },
         "situationQueries": {
@@ -32,8 +44,13 @@
             "editor": "stringList",
             "description": "Describe a real-life situation in plain Korean (do not summarise it), e.g. 회사가 갑자기 그만두라고 해요. The Actor runs the official semantic search (search_situation) and returns up to maxResultsPerQuery provisions ranked by relevance with a short excerpt (excerpt), law name, article number, effective date and a law.go.kr link.",
             "placeholderValue": "회사가 갑자기 그만두라고 해요",
-            "example": ["회사가 갑자기 그만두라고 해요", "임금명세서를 안 주면 과태료가 얼마인지 알려줘"],
-            "prefill": ["회사가 갑자기 그만두라고 해요"],
+            "example": [
+                "회사가 갑자기 그만두라고 해요",
+                "임금명세서를 안 주면 과태료가 얼마인지 알려줘"
+            ],
+            "prefill": [
+                "회사가 갑자기 그만두라고 해요"
+            ],
             "maxItems": 100
         },
         "precedentQueries": {
@@ -42,8 +59,13 @@
             "editor": "stringList",
             "description": "Search terms for Korean court precedents (search_precedent). By default it searches case names (e.g. 부당해고); set precedentSearchIn to 'fullText' to search the full text of judgments. Each query returns up to maxResultsPerQuery precedent rows (precId, caseNo, caseName, decisionDate, court, caseType, decisionType) with a law.go.kr link. Set includePrecedentDetail to also fetch the holding summary and judgment text.",
             "placeholderValue": "부당해고",
-            "example": ["부당해고", "손해배상(기)"],
-            "prefill": ["부당해고"],
+            "example": [
+                "부당해고",
+                "손해배상(기)"
+            ],
+            "prefill": [
+                "부당해고"
+            ],
             "maxItems": 100
         },
         "maxResultsPerQuery": {
@@ -71,7 +93,10 @@
             "title": "Precedent search scope",
             "type": "string",
             "editor": "select",
-            "enum": ["caseName", "fullText"],
+            "enum": [
+                "caseName",
+                "fullText"
+            ],
             "enumTitles": [
                 "Case name (default, narrower)",
                 "Full text of judgments (broader, slower)"
@@ -84,7 +109,6 @@
             "type": "string",
             "editor": "textfield",
             "description": "Keep only precedents from this court, using the official court name, e.g. 대법원 or 서울고등법원. Leave empty for all courts. Applies only to precedentQueries.",
-            "placeholderValue": "대법원",
             "example": "대법원"
         },
         "precedentDateFrom": {
@@ -110,7 +134,10 @@
             "title": "Run mode",
             "type": "string",
             "editor": "select",
-            "enum": ["live", "mock"],
+            "enum": [
+                "live",
+                "mock"
+            ],
             "enumTitles": [
                 "Live — call the official law.go.kr OPEN LAW MCP (no API key)",
                 "Mock / dry-run — bundled synthetic sample rows, no network call"
